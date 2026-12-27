@@ -7,7 +7,7 @@ inside the ISO. The installer asks four questions — language, user, disk, conf
 complete desktop from the stick itself. Once installed it's a normal Arch system: update what you
 want, from wherever you want.
 
-This repo is the **live session**. It boots, opens the [installer](https://github.com/aelum-dev/installer),
+This repo is the **live session**. It boots, opens the [installer](https://github.com/aelum-dev/aelum-installer),
 and stays out of the way. Everything you keep is written by that installer.
 
 ## What you get
@@ -30,7 +30,7 @@ language, whether to make that state the system again; saying yes runs `snapper 
 ## Get it
 
 - **Download:** [aelum.dev](https://aelum.dev/download/) — the ISO, its checksums and its signature
-- **Build it:** [aelum/docker](https://github.com/aelum-dev/docker) turns this profile into an ISO and
+- **Build it:** [aelum/docker](https://github.com/aelum-dev/aelum-docker) turns this profile into an ISO and
   runs the install tests in QEMU
 - **How the install goes:** [aelum.dev/install/](https://aelum.dev/install/)
 

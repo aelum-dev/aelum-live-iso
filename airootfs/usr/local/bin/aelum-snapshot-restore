@@ -20,7 +20,7 @@
 # aelum-snapshot-state generator exactly when this root is a snapshot, so this
 # script refuses when it is not. The marker is overridable for the same reason
 # the menu generator takes --root: so the script can be run against a state it is
-# not booted in (docker/scripts/fake-snapshot-restore.sh).
+# not booted in (aelum-docker/scripts/fake-snapshot-restore.sh).
 #
 # What a rollback does, in snapper's own words: an undo snapshot of the state that
 # was live ("read-only snapshot of default subvolume"), a writable copy of the

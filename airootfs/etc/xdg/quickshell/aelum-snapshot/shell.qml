@@ -35,7 +35,7 @@
 //
 // The words are the user's language. They come from i18n/<locale>.json next to
 // this file - the snapshot.prompt.* namespace of the installer's own translations,
-// extracted there by installer/backend/scripts/gen-snapshot-prompt-i18n.go - and
+// extracted there by aelum-installer/backend/scripts/gen-snapshot-prompt-i18n.go - and
 // the locale is the one this session is running in, resolved when the dialog
 // starts. Nothing about the language was decided at install time: change the
 // system's locale and the next snapshot boot asks in the new one. A snapshot

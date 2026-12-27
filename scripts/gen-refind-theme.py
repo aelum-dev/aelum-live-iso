@@ -26,12 +26,12 @@ Outputs (airootfs/usr/share/aelum/refind/themes/aelum/):
 
 Every icon in rEFInd's stock icons/ directory is overridden here, so the boot
 menu never falls back to the stock artwork. OS icons use a Nerd Font glyph
-(looked up with website/scripts/icons.py) on the same cream tile as the Aelum
+on the same cream tile as the Aelum
 mark; small tools/functions and the arrow/mouse/boot logos are light glyphs on
 transparency; volume badges are cream glyphs in a plum circle.
 
-The Nerd Font Symbols source is shared with the website. If the two repos are
-not checked out side by side, point AELUM_NERD_FONT at the TTF:
+The Nerd Font Symbols source is not vendored here: point AELUM_NERD_FONT at
+SymbolsNerdFont-Regular.ttf when regenerating the theme:
 
     AELUM_NERD_FONT=/path/to/SymbolsNerdFont-Regular.ttf \
         python3 scripts/gen-refind-theme.py --icons-only
@@ -40,7 +40,7 @@ rEFInd doubles icon sizes at screen widths >= 1921 (HIDPI_MIN), so these
 assets are generated at 2x: the icons are native on 2K/4K and downscaled on
 1080p. Fonts are not scaled by rEFInd; the installer selects font-2x.png when
 the live display's preferred mode is HiDPI, i.e. at least 1921px wide (2K, 4K,
-ultrawide; see installer/backend/install/configure).
+ultrawide; see the aelum-installer configure package).
 
 rEFInd expects a *black* glyph sheet. It inverts the glyph RGB values when
 the text sits on a dark background, which renders the labels white; a white
@@ -53,7 +53,7 @@ hyprpaper colour from airootfs/usr/share/aelum/bg-dark.png
 live desktop behind the installer.
 
 Requires: Pillow, numpy, and a bold sans font (Nunito is preferred, matching
-the website/installer wordmark).
+the Aelum wordmark).
 """
 
 from __future__ import annotations
@@ -71,9 +71,8 @@ THEME_DIR = ROOT / "airootfs/usr/share/aelum/refind/themes/aelum"
 ICON_DIR = THEME_DIR / "icons"
 LOGO_PATH = ROOT / "airootfs/usr/share/plymouth/themes/aelum/logo.png"
 BG_DARK_PATH = ROOT / "airootfs/usr/share/aelum/bg-dark.png"
-# Shared with website/scripts/icons.py. The generated PNGs are committed, so
-# only developers regenerating the theme need the full source font.
-NERD_FONT_DEFAULT = ROOT.parent / "website/scripts/SymbolsNerdFont-Regular.ttf"
+# The generated PNGs are committed, so only developers regenerating the theme
+# need the full source font (set AELUM_NERD_FONT).
 
 # Icon sizes, matching theme.conf's big_icon_size / small_icon_size. rEFInd
 # centres the selection tiles on them, at 9/8 and 4/3 of those sizes.
@@ -87,7 +86,7 @@ SELECTION_SMALL = SMALL_ICON * 4 // 3
 TILE_RADIUS_RATIO = 15 / 64
 
 # Nerd Font Symbols codepoints. Look glyphs up with:
-#     python3 website/scripts/icons.py find <keyword>
+#     see the codepoint table below
 GLYPHS = {
     # OS / distro logos
     "arch": 0xF303,          # linux-archlinux
@@ -195,7 +194,7 @@ OS_ICONS = {
     "os_ventoy": "usb",
     "os_vtoyefi": "usb",
     # Theme-only name for the snapshot menu entry the installer's generator
-    # writes (installer/backend/install/configure/refind_snapshots.go). A
+    # writes (aelum-installer/backend/install/configure/refind_snapshots.go). A
     # snapshot must not look like a second copy of the system.
     "os_snapshot": "history",
 }
@@ -241,7 +240,7 @@ PLAIN_ICONS = {
     "boot_win": ("windows", BIG_ICON, 2),
 }
 
-# Brand palette (shared with website/src/styles/base.css and the Plymouth theme).
+# Brand palette (shared with aelum-website/src/styles/base.css and the Plymouth theme).
 ACCENT = (0x83, 0x4C, 0x74)  # #834c74 — Aelum plum
 ACCENT_LIGHT = (0xCE, 0x8E, 0xBA)  # #ce8eba — light plum
 CREAM_TOP = (0xFB, 0xF4, 0xF8)

@@ -1,8 +1,8 @@
 # What the live session is: a host that boots, displays the installer and
 # installs. It is not a copy of the desktop the installer writes — the desktop
-# set lives in the installer's own lists (installer/backend/install/{installbase,
+# set lives in the installer's own lists (aelum-installer/backend/install/{installbase,
 # installdesktop}) and the ISO build reads them too
-# (docker/scripts/build-iso.sh → `go run ./backend/scripts/pkg-list.go`), so the
+# (aelum-docker/scripts/build-iso.sh → `go run ./backend/scripts/pkg-list.go`), so the
 # offline mirror holds the union of this file and those lists.
 #
 # Two consequences for anyone editing this:
@@ -99,7 +99,7 @@ wireless-regdb
 # /etc/systemd/system/sshd.service.d/aelum-live-ssh.conf, so a live image booted
 # anywhere else has no SSH server listening at all: an empty-password root login
 # is a harness channel, never something a person carries onto a network. That
-# means the harness must always export the share (docker/scripts/test-install.sh
+# means the harness must always export the share (aelum-docker/scripts/test-install.sh
 # mounts it unconditionally for that reason).
 openssh
 

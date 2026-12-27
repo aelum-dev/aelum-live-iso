@@ -1,13 +1,12 @@
 # Aelum live-iso — Agent Context
 
 This repo is the **archiso profile**: the content that goes into the Aelum live ISO. Nothing here
-builds an ISO — `docker/` clones this repo, builds the installer, fills the offline mirror and runs
-`mkarchiso` (see `docker/AGENTS.md` for which build command to use). `README.md` is for users;
+builds an ISO — `aelum-docker/` clones this repo, builds the installer, fills the offline mirror and runs
+`mkarchiso` (see `aelum-docker/AGENTS.md` for which build command to use). `README.md` is for users;
 this file is the part an agent must not relearn the expensive way.
 
-Cross-repo rules live in the workspace-root `AGENTS.md` — especially *live ISO vs installed
-system* (`/mnt/*` + `arch-chroot` = the target, `/dev/*` + direct exec = the live session) and
-*artifacts are never source*.
+Remember the live ISO vs installed system rule: `/mnt/*` + `arch-chroot` is the target, `/dev/*`
++ direct exec is the live session; artifacts are never source.
 
 ## Layout
 
@@ -63,17 +62,16 @@ Ignored after a local build: `work/`, `output/`, `airootfs/var/cache/aelum/offli
 
 | Output | Generator |
 |---|---|
-| `usr/share/aelum/refind/themes/aelum/*.png` | `python3 scripts/gen-refind-theme.py` (`--icons-only` while iterating; `AELUM_NERD_FONT=` if the repos aren't side by side) |
-| `etc/xdg/quickshell/aelum-snapshot/i18n/<locale>.json` | `installer/backend/scripts/gen-snapshot-prompt-i18n.go`, from the installer's `snapshot.prompt.*` translations |
-| `airootfs/usr/local/bin/aelum-installer{,-cli}` | the installer build (`docker/build-iso.sh` copies them in) |
+| `usr/share/aelum/refind/themes/aelum/*.png` | `python3 scripts/gen-refind-theme.py` (`--icons-only` while iterating; set `AELUM_NERD_FONT` to the Nerd Font TTF) |
+| `etc/xdg/quickshell/aelum-snapshot/i18n/<locale>.json` | `aelum-installer/backend/scripts/gen-snapshot-prompt-i18n.go`, from the installer's `snapshot.prompt.*` translations |
+| `airootfs/usr/local/bin/aelum-installer{,-cli}` | the installer build (`aelum-docker/scripts/build-iso.sh` copies them in) |
 | `etc/skel/.config/gtk-{3.0,4.0}/dank-colors.css` + `etc/skel/.cache/dms/dms-colors.json` | Dux Shell + matugen on a desktop using the shipped wallpaper, in the mode `etc/skel/.cache/dms/dms-colors.json` is seeded in, under the `"matugenSpec"` seeded in `etc/skel/.config/dms/settings.json` — the palette comes out byte-identical for gtk-3.0 and gtk-4.0 (see "The seeded theme state is one mode") |
 | `etc/skel/.config/foot/dank-colors.ini` | Dux Shell's own terminal palette: the matugen template `matugen/templates/foot.ini`, written to `~/.config/foot/dank-colors.ini` by the same generation run that writes the two palette files above, switched on by `"matugenTemplateFoot": true` + `"terminalPalette": "high"` in `etc/skel/.config/dms/settings.json`. Same wallpaper, mode and pinned spec as those files — its `background`/`foreground` are the seeded scheme's and its ANSI ramp is that scheme's `terminalPalette: "high"` variant, which is why it is not a copy of the `dank16` block. Regenerate it in the same pass as the palette files: one from another wallpaper is the same first-boot mismatch described below |
 | `usr/share/aelum/keyring/aelum-release.gpg` | `gpg --export 883C06D2000FE474A9516A09BFB585FC45830DAC` (the Aelum release key). The installer copies it to the target (isocopy job) and feeds it to `pacman-key --add` + `--lsign-key` so the `[aelum]` repository verifies from the first boot — regenerate only on key rotation |
-| `images/hero-dark.png` | copy of `website/assets/desktop-control-dark.png` (2560×1440) when the site's desktop shots change |
+| `images/hero-dark.png` | copy of the desktop hero shot from the aelum-website assets when the site's desktop shots change |
 
 Commit the regenerated artifact in the same commit as the change that needs it. The rEFInd icon set
-shares one source font with the website and the installer (`website/scripts/SymbolsNerdFont-Regular.ttf`,
-via `website/scripts/icons.py`), so a glyph added once is available to all three.
+shares one source font with the website and the installer from the shared Nerd Font Symbols TTF; set `AELUM_NERD_FONT` when regenerating.
 
 ## Rules that cost real debugging time
 
@@ -89,13 +87,13 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   The repo DB is generated during the build. Nothing carries that config into the target:
   `installbase` runs `pacstrap -K /mnt …`, and pacstrap copies the host's config only with `-P`; no
   installer step writes `pacman.conf` or anything in `etc/pacman.d/` except the mirrorlist
-  (`installer/backend/install/configure/system.go`). So an installed system runs the **stock
+  (`aelum-installer/backend/install/configure/system.go`). So an installed system runs the **stock
   `pacman.conf` from the `pacman` package** (core/extra/multilib + `Include =
   /etc/pacman.d/mirrorlist`). The offline mirror is install-time only — installed systems update from
   normal mirrors. Anything that must add a repo to an installed system has to be **written by the
   installer**, not shipped from `airootfs`.
 - **`[aelum]` is not in `pacman-offline.conf`, on purpose.** The distro's own repository is resolved
-  by the *build* (`docker/scripts/build-iso.sh`: a generated `Include = /etc/pacman.conf` + `[aelum]`
+  by the *build* (`aelum-docker/scripts/build-iso.sh`: a generated `Include = /etc/pacman.conf` + `[aelum]`
   config, `SigLevel = Never` scoped to that repo) and the resolved packages are baked into the offline
   mirror before `mkarchiso` runs. So the distro's own apps (`aelum-video-player`,
   `aelum-package-installer`) reach the live session through
@@ -138,7 +136,7 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   the installer's `install/isocopy` jobs, before the "after installation" snapshot is taken (a snapshot
   runs the files it contains). They are inert in the live session by design — no `/run/aelum-snapshot-boot`,
   no `root` snapper config — so do not "fix" the live session by running them. What proves them:
-  `docker/scripts/fake-snapshot-restore.sh` (host, stubs, no root) and `docker/scripts/verify-installed.sh`,
+  `aelum-docker/scripts/fake-snapshot-restore.sh` (host, stubs, no root) and `aelum-docker/scripts/verify-installed.sh`,
   which byte-compares the installed copies against these files after a real install.
 - **The input method framework's key is here, and it is the only owner of Alt+Shift.**
   `etc/xdg/fcitx5/config` names the switch key (`Alt+Shift_L`/`Alt+Shift_R` — the *keysym* spelling,
@@ -193,7 +191,7 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   the chain: without it a GTK3 app (Firefox is one — `libmozgtk.so` links `libgtk-3.so.0`) loads its
   theme and never sees the palette. `gtk-4.0/gtk.css` imports the palette and nothing else; an import
   of a file nothing writes is dead config plus a parser error on every app start. What proves it:
-  `docker/scripts/verify-installed.sh` (mode ↔ palette ↔ terminal palette ↔ icon variant, on a
+  `aelum-docker/scripts/verify-installed.sh` (mode ↔ palette ↔ terminal palette ↔ icon variant, on a
   real install) and
   `shared/aelum-color-probe.sh` (what a booted session renders with no theme applied).
 - **Menu hiding has one mechanism: the `hiddenApps` list.** The Dux Shell launcher has no other
@@ -226,7 +224,7 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   skel file, and it ships no weather keys at all (Dux Shell's own default is New York). The
   Welcome page's location answer names a country and the weather widget needs a place, so the
   installed copy gets `weatherLocation`/`weatherCoordinates` for that country's capital
-  (`installer/shared.WeatherByISO`), written by `installer/install/users/weather.go` between
+  (`aelum-installer/shared.WeatherByISO`), written by `aelum-installer/install/users/weather.go` between
   the copy and `useradd -m` — Dux Shell keeps that state in the home with no system-side
   copy, and a home is seeded out of the skeleton, so the skeleton is where a value every
   account should start with belongs. Nothing else in the file is touched.
@@ -236,7 +234,7 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   three things have to be true for it to be worth shipping, and the keys that decide them are top-level
   scalars — the same shape Dux writes itself. It counts through `checkupdates`, which only
   `pacman-contrib` ships and `dux-shell` neither depends on nor names as an optdep, so the desktop set
-  carries the package (`installer/installdesktop`); without it the widget falls back to `pacman -Qu`
+  carries the package (`aelum-installer/installdesktop`); without it the widget falls back to `pacman -Qu`
   against the image's own sync-DB snapshot and reports nothing, forever. `updaterNotify` (Dux's default:
   off) turns on the `"<N> updates" / "Software updates are ready to install."` notification, throttled by
   `updaterNotifyMinSeconds` (default: one day), and `updaterCheckOnStart` (default off) makes the count
@@ -270,13 +268,13 @@ via `website/scripts/icons.py`), so a glyph added once is available to all three
   as an installed feature.
 - **`sshd` is a harness channel, not a live-session service.** This profile enables `sshd.service`
   and drops in `etc/ssh/sshd_config.d/10-archiso.conf` (root, empty password) because the whole
-  QEMU matrix in `docker/` drives the guest through it — but the same image is what a person boots
+  QEMU matrix in `aelum-docker/` drives the guest through it — but the same image is what a person boots
   on a network nobody owns and leaves running through an install, so an ungated unit is an
   unauthenticated root login on the machine's only interface. `etc/systemd/system/sshd.service.d/
   aelum-live-ssh.conf` therefore gates the unit on `/shared` being a **mount point**: the 9p share
   the harness exports (`-virtfs …,mount_tag=shared`) is the one thing a harness boot has and a real
   boot never does, so with no share nothing listens on 22. Two consequences: the harness must always
-  export the share (`docker/scripts/test-install.sh` mounts it in every mode now, not only in boot
+  export the share (`aelum-docker/scripts/test-install.sh` mounts it in every mode now, not only in boot
   mode / `SHARED_INSTALLER=1`), and the drop-in's `After=shared-mount.service` is load-bearing —
   conditions are weighed at activation, so without that ordering the condition races the mount and
   the harness loses SSH on a fast boot. Do not "fix" a live session that has no SSH by removing the
