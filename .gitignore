@@ -14,3 +14,6 @@ OVMF_VARS.fd
 vdisk.qcow2
 airootfs/usr/local/bin/aelum-installer
 airootfs/usr/local/bin/aelum-installer-cli
+
+# Local release secrets — never commit.
+/release.env
