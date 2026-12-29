@@ -139,9 +139,12 @@ shares one source font with the website and the installer from the shared Nerd F
   `aelum-docker/scripts/fake-snapshot-restore.sh` (host, stubs, no root) and `aelum-docker/scripts/verify-installed.sh`,
   which byte-compares the installed copies against these files after a real install.
 - **The input method framework's key is here, and it is the only owner of Alt+Shift.**
-  `etc/xdg/fcitx5/config` names the switch key (`Alt+Shift_L`/`Alt+Shift_R` — the *keysym* spelling,
-  because fcitx 5.1.23's `Key::Key` only recognises `"Shift+"` with a trailing plus and parses a
-  bare trailing `Shift` as Alt alone) and is carried into every target by an Optional isocopy job,
+  `etc/xdg/fcitx5/config` names `Alt+Shift_L`/`Alt+Shift_R` (+ the shifted press order) as the
+  main toggle/spare-layout switch — the *keysym* spelling, because fcitx 5.1.23's `Key::Key` only
+  recognises `"Shift+"` with a trailing plus and parses a bare trailing `Shift` as Alt alone —
+  keeps `Control+space` on enumerate-forward for cycling every layout, and clears the default
+  lone-Shift temporary switch (`[Hotkey/AltTriggerKeys]`), which misfired on Shift-key rolls while
+  typing capitals. This config is carried into every target by an Optional isocopy job,
   like the `aelum-fcitx5.service` beside it. The seeded `hyprland.lua` therefore carries **no**
   `kb_options = "grp:alt_shift_toggle"`: a keyboard layout is an input method to this framework
   (`keyboard-<layout>`), so the compositor and the framework would move two things on one press.
