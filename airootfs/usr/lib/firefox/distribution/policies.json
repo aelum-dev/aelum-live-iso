@@ -11,6 +11,10 @@
       "widget.gtk.libadwaita-colors.enabled": {
         "Value": false,
         "Status": "locked"
+      },
+      "media.hevc.enabled": {
+        "Value": false,
+        "Status": "default"
       }
     }
   }

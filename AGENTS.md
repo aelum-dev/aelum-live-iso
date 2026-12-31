@@ -169,7 +169,9 @@ shares one source font with the website and the installer from the shared Nerd F
 - **Firefox's uBlock Origin is a policy, not a package.** `usr/lib/firefox/distribution/policies.json`
   force-installs it from addons.mozilla.org by add-on ID (`uBlock0@raymondhill.net`) on first launch, so
   nothing is bundled in the ISO and the add-on needs the network the first time Firefox runs. The same
-  file locks `widget.gtk.libadwaita-colors.enabled` off so GTK apps keep the matugen palette.
+  file locks `widget.gtk.libadwaita-colors.enabled` off so GTK apps keep the matugen palette and
+  defaults `media.hevc.enabled` off (overriding Firefox's own Linux default of on; users can still
+  switch it back on).
 - **The seeded theme state is one mode, in six files.** Nothing in an installed session puts a
   palette into GTK before Dux Shell has applied one, so what `etc/skel` and the copied dconf
   keyfiles leave behind is what the first app of the first session sees. The files that name that
