@@ -1,1 +1,10 @@
-@import url("dank-colors.css");
+@import url("aelum-colors.css");
+
+.nautilus-image.file-thumbnail,
+.thumbnail,
+.icon .thumbnail,
+.grid-view .thumbnail {
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
